@@ -32,8 +32,21 @@ def load_products():
 def save_products(d):
     json.dump(d, open(DATA_FILE, "w"))
 
+def price_for_size(size_str):
+    # size_str like "44:15" or "S:10" or just "S"
+    try:
+        if ":" in str(size_str):
+            return float(str(size_str).split(":")[1])
+    except:
+        pass
+    return 10
+def clean_size(size_str):
+    if ":" in str(size_str):
+        return str(size_str).split(":")[0]
+    return str(size_str)
+
 HOME_HTML = """
-<!DOCTYPE html><html><head><title>AK TECH - Worksuit $10</title>
+<!DOCTYPE html><html><head><title>AK TECH - Worksuit $10-$15</title>
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1">
 <style>
 *{box-sizing:border-box;max-width:100%}
@@ -68,7 +81,7 @@ select{width:100%;padding:5px;border-radius:6px;border:1px solid #DDD;background
 </style></head><body><div class="wrap">
 <div id="toast">Added</div>
 <div class="topbar"><h1>AK <span>TECH</span></h1><button class="cart-btn" onclick="document.getElementById('cartBox').scrollIntoView({behavior:'smooth'})">🛒 (<span id="cartCount">{{cart|length}}</span>) $<span id="cartTotal">{{total}}</span></button></div>
-<div class="hero"><h2>Worksuit <span>$10 Only</span></h2><p>Durable • Reflective • All Sizes S - XXL</p><div class="price-big">$10 EACH</div><br><span class="promo">🔥 Ends 30 Dec 2026</span></div>
+<div class="hero"><h2>Worksuit <span>$10 - $15</span></h2><p>Small Sizes $10 • Big Sizes 44+ $15 • Durable • Reflective</p><div class="price-big">$10 SMALL / $15 BIG</div><br><span class="promo">🔥 Ends 30 Dec 2026</span></div>
 <div class="cart-box" id="cartBox"><h3>🛒 Cart - $<span id="cartTotal2">{{total}}</span></h3>
 <div id="cartItems">{% for item in cart %}<p style="font-size:11px;margin:2px 0;">{{item.name}} | {{item.size}} | Qty {{item.qty}} | ${{item.price*item.qty}} <a href="/remove/{{loop.index0}}">❌</a></p>{% endfor %}{% if not cart %}<p style="font-size:11px;color:#666;">Cart empty. Add below.</p>{% endif %}</div>
 {% if cart %}<form action="/checkout" method="POST"><input name="name" placeholder="Your Name" required><button class="order-btn">Order on WhatsApp</button></form>{% endif %}</div>
@@ -77,28 +90,29 @@ select{width:100%;padding:5px;border-radius:6px;border:1px solid #DDD;background
 <div class="card"><img src="/static/{{p.img}}"><div class="card-body">
 <h4>{{p.name}}</h4><div class="stars">★★★★★</div><div class="stock">● {{p.stock}}</div>
 <div class="price">${{p.price}} <s>$15</s> <span>-33%</span></div>
-<select id="size-{{p.id}}"><option>S</option><option>M</option><option>L</option><option>XL</option><option>XXL</option></select>
+<select id="size-{{p.id}}" onchange="updatePrice({{p.id}}, this)"><option value="S:10">S - $10</option><option value="M:10">M - $10</option><option value="L:10">L - $10</option><option value="38:10">38 - $10</option><option value="40:10">40 - $10</option><option value="42:10">42 - $10</option><option value="44:15">44 - $15</option><option value="46:15">46 - $15</option><option value="48:15">48 - $15</option><option value="50:15">50 - $15</option><option value="XL:15">XL - $15</option><option value="XXL:15">XXL - $15</option></select>
 <button class="add-btn" onclick="addToCart({{p.id}}, this)">+ Add</button>
 </div></div>
 {% endfor %}</div></div>
 <div class="bulk"><h3>Bulk Orders Welcome</h3><p style="font-size:11px;margin:3px 0;">10+ suits = discount</p><a href="https://wa.me/263776009413?text=Hello%20AK%20TECH%2C%20I%20want%20BULK%20ORDER"><button style="background:#FF7A00;color:white;border:none;padding:8px;width:100%;border-radius:7px;font-weight:800;font-size:11px;">Ask for Bulk Discount</button></a></div>
-<div class="footer"><p>📞 <b>0776009413</b> | 📧 kariyoalice850@gmail.com</p><p>📍 Warren Park 1 Shops, Harare</p><p><a href="/admin">Admin Login</a></p></div>
+<div class="footer"><p>📞 <b>0776009413 / 0784426930</b> | 📧 kariyoalice850@gmail.com</p><p>📍 Warren Park 1 Shops, Harare</p><p><a href="/admin">Admin Login</a></p></div>
 </div>
 <script>
+function updatePrice(pid, sel){ var parts=sel.value.split(':'); var price=parts[1]; var card=sel.closest('.card-body'); var pd=card.querySelector('.price'); if(price=='15'){ pd.innerHTML='$15 <s>$20</s> <span>-25%</span>'; } else { pd.innerHTML='$10 <s>$15</s> <span>-33%</span>'; } }
 function showToast(m){var t=document.getElementById('toast');t.innerText=m;t.style.display='block';setTimeout(()=>t.style.display='none',1400);}
 async function addToCart(pid, btn){
-  var size=document.getElementById('size-'+pid).value; var old=btn.innerText; btn.innerText='Adding...'; btn.disabled=true;
+  var sizeVal=document.getElementById('size-'+pid).value; var parts=sizeVal.split(':'); var size=parts[0]; var price=parts[1]; var old=btn.innerText; btn.innerText='Adding...'; btn.disabled=true;
   try{
-    let res=await fetch('/api/add',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({id:pid,size:size})});
+    let res=await fetch('/api/add',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({id:pid,size:size,price:price})});
     let d=await res.json();
     document.getElementById('cartCount').innerText=d.count;
     document.getElementById('cartTotal').innerText=d.total;
     document.getElementById('cartTotal2').innerText=d.total;
     let html=''; if(d.cart.length===0) html='<p>Cart empty.</p>'; else d.cart.forEach((it,idx)=>{ html+=`<p style="font-size:11px;">${it.name} | ${it.size} | Qty ${it.qty} | $${it.price*it.qty} <a href="/remove/${idx}">❌</a></p>`; });
     document.getElementById('cartItems').innerHTML=html;
-    btn.innerText='✅ Added!'; btn.classList.add('added'); showToast('✅ Added '+d.last_added+' '+size);
+    btn.innerText='✅ Added!'; btn.classList.add('added'); showToast('✅ Added '+d.last_added+' '+size+' $'+price);
     setTimeout(()=>{btn.innerText=old;btn.classList.remove('added');btn.disabled=false;location.reload();},800);
-  }catch(e){ window.location.href='/add/'+pid+'?size='+size; }
+  }catch(e){ window.location.href='/add/'+pid+'?size='+encodeURIComponent(sizeVal); }
 }
 </script>
 </body></html>
@@ -128,7 +142,7 @@ button{padding:9px;width:100%;border-radius:7px;border:none;color:white;font-wei
 .del{background:#D32F2F;color:white;border:none;padding:6px 9px;border-radius:6px;font-size:11px;width:auto;flex-shrink:0}
 .msg{background:#0A7A42;color:white;padding:7px;border-radius:7px;font-size:12px;text-align:center}.err{background:#D32F2F;color:white;padding:7px;border-radius:7px;font-size:12px;text-align:center}
 </style></head><body><div class="wrap">
-<div class="top"><h1>AK <span>TECH</span> Admin</h1><p>Warren Park 1 Shops • 0776009413</p></div>
+<div class="top"><h1>AK <span>TECH</span> Admin</h1><p>Warren Park 1 Shops • 0776009413 / 0784426930</p></div>
 {% if msg %}<p class="msg">✅ {{msg}}</p>{% endif %}{% if err %}<p class="err">❌ {{err}}</p>{% endif %}
 <div class="card"><h3>➕ Add Product - Pick Photo From Gallery</h3>
 <form action="/admin/add" method="POST" enctype="multipart/form-data">
@@ -136,7 +150,7 @@ button{padding:9px;width:100%;border-radius:7px;border:none;color:white;font-wei
 <input name="price" placeholder="Price e.g. 10" required>
 <div class="upload-box">
 <b style="font-size:12px;color:#0A2342;">📸 Tap to Choose Photo From Gallery</b><br>
-<input type="file" name="photo" accept="image/*" capture="environment" required onchange="previewPhoto(this)">
+<input type="file" name="photo" accept="image/*" required onchange="previewPhoto(this)">
 <img id="preview">
 <p style="font-size:10px;color:#666;margin:3px 0;">Gallery will open. Pick any photo.</p>
 </div>
@@ -169,22 +183,27 @@ def home():
     return render_template_string(HOME_HTML, products=load_products(), cart=cart, total=total)
 @app.route('/api/add', methods=['POST'])
 def api_add():
-    d=request.get_json(force=True); pid=int(d.get('id')); size=d.get('size','L')
+    d=request.get_json(force=True); pid=int(d.get('id')); size_raw=d.get('size','L')
+    size=clean_size(size_raw)
+    try:
+        price=float(d.get('price') or price_for_size(size_raw) or 10)
+    except:
+        price=10
     p=next((x for x in load_products() if x['id']==pid),None); cart=session.get('cart',[])
     if p:
         f=False
         for it in cart:
-            if it['id']==pid and it['size']==size: it['qty']+=1; f=True
-        if not f: cart.append({"id":p['id'],"name":p['name'],"price":p['price'],"size":size,"qty":1})
+            if it['id']==pid and it['size']==size and it['price']==price: it['qty']+=1; f=True
+        if not f: cart.append({"id":p['id'],"name":p['name'],"price":price,"size":size,"qty":1})
         session['cart']=cart
     total=sum(i['price']*i['qty'] for i in cart)
     return jsonify({"cart":cart,"count":len(cart),"total":total,"last_added":p['name'] if p else ""})
 @app.route('/add/<int:pid>')
 def add_to_cart(pid):
-    p=next((x for x in load_products() if x['id']==pid),None); size=request.args.get('size','L'); cart=session.get('cart',[])
+    p=next((x for x in load_products() if x['id']==pid),None); size_raw=request.args.get('size','L'); size=clean_size(size_raw); price=price_for_size(size_raw); cart=session.get('cart',[])
     for it in cart:
-        if it['id']==pid and it['size']==size: it['qty']+=1; session['cart']=cart; return redirect(url_for('home'))
-    if p: cart.append({"id":p['id'],"name":p['name'],"price":p['price'],"size":size,"qty":1})
+        if it['id']==pid and it['size']==size and it['price']==price: it['qty']+=1; session['cart']=cart; return redirect(url_for('home'))
+    if p: cart.append({"id":p['id'],"name":p['name'],"price":price,"size":size,"qty":1})
     session['cart']=cart; return redirect(url_for('home'))
 @app.route('/remove/<int:index>')
 def remove_item(index):
@@ -218,14 +237,11 @@ def change_password():
     if old!=get_password(): return redirect(url_for('admin', err="Old password wrong!"))
     if new!=confirm: return redirect(url_for('admin', err="Passwords do not match!"))
     set_password(new); return redirect(url_for('admin', msg="Password changed!"))
-
-# NEW - Gallery Upload - Saves photo from your phone gallery to static/
 @app.route('/admin/add', methods=['POST'])
 def admin_add():
     if not session.get('admin'): return redirect('/admin')
     ps=load_products(); nid=max([p['id'] for p in ps],default=0)+1
     img_name = "pic1.jpg"
-    # 1. If user picked photo from gallery
     if 'photo' in request.files:
         f = request.files['photo']
         if f and f.filename != "":
@@ -233,7 +249,6 @@ def admin_add():
             if ext not in ALLOWED: ext="jpg"
             img_name = f"product_{nid}.{ext}"
             f.save(os.path.join(UPLOAD_FOLDER, img_name))
-    # 2. Fallback if old text input used
     elif request.form.get('img'):
         img_name = request.form.get('img')
     ps.append({"id":nid,"name":request.form.get('name'),"price":float(request.form.get('price')),"img":img_name,"stock":request.form.get('stock')})
