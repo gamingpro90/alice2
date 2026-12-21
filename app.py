@@ -56,7 +56,7 @@ def clean_size(size_str):
     return str(size_str)
 
 HOME_HTML = """
-<!DOCTYPE html><html><head><title>AK TECH - Worksuit $10-$15</title>
+<!DOCTYPE html><html><head><title>AKZ TECH - Worksuit $10-$15</title>
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1">
 <style>
 *{box-sizing:border-box;max-width:100%}
@@ -115,7 +115,7 @@ select{width:100%;padding:5px;border-radius:6px;border:1px solid #DDD;background
 
 <div class="contact-box"><h3>📞 Contact / Queries / Quotation</h3>
 <a class="cbtn call" href="tel:0776009413">📞 TAP TO CALL - 0776009413</a>
-<a class="cbtn wa" href="https://wa.me/263776009413?text=Hello%20AK%20TECH%2C%20I%20have%20a%20query">💬 WhatsApp Query</a>
+<a class="cbtn wa" href="https://wa.me/263776009413?text=Hello%20AKZ%20TECH%2C%20I%20have%20a%20query">💬 WhatsApp Query</a>
 <a class="cbtn fb" href="https://www.facebook.com/AliceKariyo" target="_blank">📘 Facebook Page - Alice Kariyo</a>
 <a class="cbtn mail" href="mailto:kariyoalice850@gmail.com?subject=Quotation%20Request%20-%20AK%20TECH&body=Hello%20AK%20TECH%2C%0A%0AI%20want%20a%20quotation%20for%3A%0A">📧 Email for Quotation</a>
 <form action="/query" method="POST"><input name="qname" placeholder="Your Name" required><textarea name="qmsg" placeholder="Your Query / Quotation Request..." rows="3" required></textarea><button class="order-btn" style="background:#0A2342;">Send Query on WhatsApp</button></form>
@@ -177,7 +177,7 @@ button{padding:9px;width:100%;border-radius:7px;border:none;color:white;font-wei
 #popup{position:fixed;top:15px;left:50%;transform:translateX(-50%);padding:10px 16px;border-radius:20px;color:white;font-weight:bold;font-size:13px;z-index:999;display:none;white-space:nowrap}
 </style></head><body><div class="wrap">
 <div id="popup"></div>
-<div class="top"><h1>AK <span>TECH</span> Admin</h1><p>Warren Park 1 Shops • 0776009413 / 0784426930</p></div>
+<div class="top"><h1>AKZ <span>TECH</span> Admin</h1><p>Warren Park 1 Shops • 0776009413 / 0784426930</p></div>
 {% if msg %}<p class="msg">✅ {{msg}}</p>{% endif %}{% if err %}<p class="err">❌ {{err}}</p>{% endif %}
 
 <div class="card"><h3>➕ Add Product - Camera or Gallery - Bigger Photo</h3>
@@ -234,7 +234,7 @@ def home():
 @app.route('/query', methods=['POST'])
 def query():
     qname=request.form.get('qname','Customer'); qmsg=request.form.get('qmsg','')
-    text=f"Hello AK TECH, Query from {qname}:\n{qmsg}"
+    text=f"Hello AKZ TECH, Query from {qname}:\n{qmsg}"
     return redirect(f"https://wa.me/{PHONE}?text={urllib.parse.quote(text)}")
 @app.route('/api/add', methods=['POST'])
 def api_add():
